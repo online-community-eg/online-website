@@ -522,8 +522,13 @@ describe("Student draft isolation & scope separation", () => {
     assert.equal(formSrc.includes("Primary Track Applying For"), false);
     assert.equal(formSrc.includes('type="checkbox"'), false); // Consent is rendered via <Consent /> only
     assert.ok(fs.existsSync("src/forms/InstructorApplicationForm.tsx"));
-    assert.equal(fs.existsSync("src/forms/MemberApplicationForm.tsx"), false);
-    assert.equal(fs.existsSync("src/forms/CourseRegistrationForm.tsx"), false);
+    assert.ok(fs.existsSync("src/forms/MemberApplicationForm.tsx"));
+    assert.ok(fs.existsSync("src/forms/CourseRegistrationForm.tsx"));
+    const memberSrc = fs.readFileSync("src/forms/MemberApplicationForm.tsx", "utf8");
+    const courseRegSrc = fs.readFileSync("src/forms/CourseRegistrationForm.tsx", "utf8");
+    assert.equal(memberSrc.includes("student-applications"), false);
+    assert.equal(courseRegSrc.includes("student-applications"), false);
+    assert.equal(courseRegSrc.includes("First Learning Track"), false);
     assert.ok(fs.existsSync("server/handlers/v1/course-registrations.ts"));
     assert.ok(fs.existsSync("app/api/v1/course-registrations/route.ts"));
   });

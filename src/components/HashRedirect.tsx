@@ -3,20 +3,8 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-const ALLOWED_LEGACY_PREFIXES = new Set([
-  "about",
-  "news",
-  "events",
-  "courses",
-  "instructors",
-  "partnerships",
-  "contact",
-  "apply",
-]);
-
 /**
- * Transparently upgrades legacy Vite hash bookmarks (e.g. `/#/about`,
- * `/#/news/my-story`, `/#/apply/student`) to canonical App Router path URLs.
+ * Transparently upgrades legacy Vite hash bookmarks to canonical App Router URLs.
  */
 export default function HashRedirect() {
   const router = useRouter();
@@ -30,10 +18,19 @@ export default function HashRedirect() {
         router.replace("/");
         return;
       }
-      const [first = ""] = rawPath.split("/");
-      if (!ALLOWED_LEGACY_PREFIXES.has(first)) return;
       const normalized = `/${rawPath.replace(/^\/+|\/+$/g, "")}`;
-      if (normalized === "/apply") return;
+      if (normalized === "/join") {
+        router.replace("/apply/member");
+        return;
+      }
+      if (normalized === "/teach") {
+        router.replace("/apply/member");
+        return;
+      }
+      if (normalized === "/register") {
+        router.replace("/courses/register");
+        return;
+      }
       router.replace(normalized);
     };
 

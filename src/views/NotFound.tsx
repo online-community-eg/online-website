@@ -10,6 +10,7 @@ export default function NotFound() {
   return (
     <section className="section">
       <div className="container">
+        <p className="eyebrow">404</p>
         <EmptyState
           icon={<Compass size={28} />}
           title={t("This page doesn’t exist", "هذه الصفحة غير موجودة")}

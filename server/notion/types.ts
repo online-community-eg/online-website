@@ -113,6 +113,9 @@ export interface PublicInstructorItem {
   specializations: string[];
   bio: string;
   photo?: PublicMedia;
+  linkedinUrl?: string;
+  githubUrl?: string;
+  portfolioUrl?: string;
 }
 
 export interface SourceAvailability {

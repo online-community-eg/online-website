@@ -275,9 +275,24 @@ describe("CMS filtering, privacy, media proxy, and health", () => {
           Name: { type: "title", title: [{ plain_text: "Approved Instructor" }] },
           Specialization: { type: "multi_select", multi_select: [{ name: "AI & ML" }] },
           Bio: { type: "rich_text", rich_text: [{ plain_text: "Teaches ML." }] },
+          "LinkedIn Profile": { type: "url", url: "https://www.linkedin.com/in/approved-instructor" },
+          GitHub: { type: "url", url: "https://github.com/approved-instructor" },
+          "Portfolio / Personal Website": { type: "url", url: "javascript:alert(1)" },
           Email: { type: "email", email: "private@example.com" },
           "Hourly Rate": { type: "number", number: 999 },
           "Internal Notes": { type: "rich_text", rich_text: [{ plain_text: "SECRET" }] },
+        },
+      },
+      {
+        id: "i-split-name",
+        properties: {
+          "Public Profile": { type: "checkbox", checkbox: true },
+          "Instructor Status": { type: "status", status: { name: "Active" } },
+          Name: { type: "title", title: [] },
+          "First Name": { type: "rich_text", rich_text: [{ plain_text: "Sara" }] },
+          "Last Name": { type: "rich_text", rich_text: [{ plain_text: "Hassan" }] },
+          Specialization: { type: "multi_select", multi_select: [{ name: "NLP" }] },
+          "Portfolio / Personal Website": { type: "url", url: "https://sara.example.org" },
         },
       },
       {
@@ -345,13 +360,21 @@ describe("CMS filtering, privacy, media proxy, and health", () => {
 
     const insRes = makeMockRes();
     await handleInstructors({ method: "GET", url: "/api/v1/instructors?lang=en" }, insRes.res, runtime);
+    const insData = JSON.parse(insRes.getBody()).data;
     assert.deepEqual(
-      JSON.parse(insRes.getBody()).data.map((i: { id: string }) => i.id),
-      ["i-pub"],
+      insData.map((i: { id: string }) => i.id),
+      ["i-pub", "i-split-name"],
     );
-    assert.equal(insRes.getBody().includes("private@example.com"), false);
-    assert.equal(insRes.getBody().includes("SECRET"), false);
-    assert.equal(insRes.getBody().includes("999"), false);
+    assert.equal(insData[0].linkedinUrl, "https://www.linkedin.com/in/approved-instructor");
+    assert.equal(insData[0].githubUrl, "https://github.com/approved-instructor");
+    assert.equal(insData[0].portfolioUrl, undefined);
+    assert.equal(insData[1].name, "Sara Hassan");
+    assert.equal(insData[1].portfolioUrl, "https://sara.example.org");
+    assert.equal(insData[1].linkedinUrl, undefined);
+    assert.equal(insData[1].githubUrl, undefined);
+    assert.equal(JSON.stringify(insData).includes("private@example.com"), false);
+    assert.equal(JSON.stringify(insData).includes("SECRET"), false);
+    assert.equal(JSON.stringify(insData).includes("999"), false);
 
     const homeRes = makeMockRes();
     await handleHome({ method: "GET", url: "/api/v1/home?lang=en" }, homeRes.res, runtime);

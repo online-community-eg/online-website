@@ -1,27 +1,55 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../src/index.css";
 import AppShell from "../src/components/AppShell";
-
-const SITE_DESCRIPTION =
-  "Student-led technology, research and learning community at the Faculty of Computers and Artificial Intelligence, Capital University.";
+import JsonLd from "../src/components/JsonLd";
+import {
+  IS_PREVIEW_DEPLOY,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_URL,
+  absoluteUrl,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "../src/lib/seo";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "ONLINE — Learn. Build. Connect.",
-    template: "%s | ONLINE",
+    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   manifest: "/manifest.webmanifest",
+  alternates: {
+    canonical: absoluteUrl("/"),
+    types: {
+      "application/rss+xml": absoluteUrl("/rss.xml"),
+    },
+  },
+  robots: IS_PREVIEW_DEPLOY
+    ? { index: false, follow: false }
+    : { index: true, follow: true, googleBot: { index: true, follow: true } },
   icons: {
     icon: [{ url: "/icon-64.png", type: "image/png" }],
     apple: [{ url: "/icon-192.png", type: "image/png" }],
   },
   openGraph: {
     type: "website",
-    title: "ONLINE — Learn. Build. Connect.",
+    url: absoluteUrl("/"),
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
-    siteName: "ONLINE",
+    siteName: SITE_NAME,
+    images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: [absoluteUrl("/opengraph-image")],
   },
 };
 
@@ -47,7 +75,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: LANG_INIT_SCRIPT }} />
       </head>
       <body>
+        <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <AppShell>{children}</AppShell>
+        <Analytics />
+        <SpeedInsights />
         <noscript>
           <div
             style={{

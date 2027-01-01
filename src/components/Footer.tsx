@@ -15,8 +15,8 @@ export default function Footer() {
   const nav = useNavItems();
   const { install } = usePwa();
   const applications = [
-    { to: href("apply", "student"), label: t("Join as a Learner", "انضم كمتعلّم") },
-    { to: href("apply", "instructor"), label: t("Teach with ONLINE", "درّب مع ONLINE") },
+    { to: href("apply", "member"), label: t("Apply as a Member", "التقديم كعضو") },
+    { to: href("courses", "register"), label: t("Course Registration", "التسجيل في الدورات") },
   ];
   return (
     <footer className="site-footer">
@@ -27,8 +27,8 @@ export default function Footer() {
             {t("Keep learning. Keep building.", "نتعلّم معًا، ونبني معًا،")}{" "}
             <em>{t("Stay connected.", "ونبقى على اتصال.")}</em>
           </p>
-          <ButtonLink to={href("apply", "student")} variant="light">
-            {t("Join as a Learner", "انضم كمتعلّم")}
+          <ButtonLink to={href("apply", "member")} variant="light">
+            {t("Apply as a Member", "التقديم كعضو")}
           </ButtonLink>
         </div>
 

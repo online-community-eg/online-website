@@ -1,48 +1,62 @@
-# online-community-page
+# ONLINE — Official Community Website
 
-React + Vite + Tailwind CSS project.
+Next.js 16 (App Router, Turbopack) + React 19 + TypeScript 7 + Tailwind CSS v4 + Notion API.
 
-This file is supplied as project instructions at the start of each task. Do not reread it before opening source.
+## Commands
 
-## Development Server
-
-A Vite development server is **already running** on `$PORT` (default 8443). You don't need to start it manually.
-
-- Preview URL: The user can access the running app through the preview panel
-- Hot reload: Changes to source files are reflected immediately
+- `npm run dev` — Start Next.js development server on port `8443`
+- `npm run dev:host` — Start Next.js development server bound to `0.0.0.0:8443`
+- `npm run build` — Production build (`NODE_ENV=production npm run build` in dev-default shells)
+- `npm run start` — Start production Next.js server on port `8443`
+- `npm run typecheck` — TypeScript 7 type check (`tsc --noEmit`)
+- `npm run test` — Run Node native test suite (`node --test tests/*.test.ts`)
+- `npm run format` / `npm run format:check` — Format / check formatting with `oxfmt`
+- `npm run check` — Run `typecheck && test && build`
 
 ## Project Structure
 
-This is the canonical project structure. Start with task-relevant files below. Only follow imports or inspect other files when required, when a documented path is missing, or when the repository contradicts this guide.
+- `app/` — Next.js App Router pages, metadata routes, feeds, and API Route Handlers:
+  - `app/layout.tsx` — Root layout, `metadataBase`, default OG/Twitter/robots/RSS alternate, `Organization` + `WebSite` JSON-LD, `<AppShell>`, `@vercel/analytics`, `@vercel/speed-insights`
+  - `app/page.tsx` — Home (`ISR`, `revalidate = 300`, SSR `initialHome`)
+  - `app/about/`, `app/news/`, `app/news/[slug]/`, `app/events/`, `app/events/[id]/`, `app/courses/`, `app/courses/[id]/`, `app/courses/register/`, `app/instructors/`, `app/apply/member/`, `app/partnerships/`, `app/contact/`
+  - `app/api/v1/**/route.ts` — 15 Node.js Route Handlers (`runtime = "nodejs"`, `dynamic = "force-dynamic"`) delegating via `server/next-adapter.ts` to `server/handlers/v1/*`
+  - `app/robots.ts` — AI/search crawler `ALLOW` policy (preview deployments return `Disallow: /`)
+  - `app/sitemap.ts` — Dynamic ISR (`5m`) XML sitemap built from live public Notion content
+  - `app/llms.txt/route.ts` — Dynamic ISR (`5m`) Markdown discovery document
+  - `app/rss.xml/route.ts` — Dynamic ISR (`5m`) RSS 2.0 feed of published Website news
+  - `app/opengraph-image.tsx` — Generated `1200×630` PNG social card
+  - `app/error.tsx`, `app/not-found.tsx` — Error boundary and real HTTP `404` page (do **not** add a root `app/loading.tsx`, as root Suspense streaming turns dynamic `notFound()` calls into HTTP `200` soft-404s)
+- `src/views/` — Client view components (`"use client"`) hydrated with optional SSR `initialData`
+- `src/components/` — Shared UI shell (`AppShell`, `Header`, `Footer`, `HashRedirect`, `JsonLd`, `Cards`, `Committees`, `Social`, `Img`, `Reveal`, `Toast`, `PwaNotices`, `ui`, `Icons`, `brand-icons`)
+- `src/forms/` — Independent form components (`MemberApplicationForm`, `CourseRegistrationForm`, `StudentApplicationForm`, `InstructorApplicationForm`), controls, and isolated `localStorage` draft helpers
+- `src/services/` — Relative `/api/v1/*` browser clients (never calls Notion directly)
+- `src/lib/` — `seo.ts`, `seo-data.ts` (`import "server-only"` + React `cache()`), `useResource.ts` (supports `initialData`/`initialDeps`), `router.ts`, `pwa.ts`
+- `src/config/site.ts` — Public config & official social URLs (LinkedIn, GitHub, Facebook; overridable via `NEXT_PUBLIC_SOCIAL_*`)
+- `src/css.d.ts` — `declare module "*.css";` required for TypeScript 7 strict side-effect CSS imports
+- `src/index.css` — Global CSS entrypoint, `@fontsource-variable/outfit`, `@fontsource-variable/cairo`, `@import "tailwindcss";`, and design tokens (see `DESIGN.md`)
+- `shared/` — Pure domain constants, option lists, and validators shared by frontend, backend, and tests
+- `server/` — Server-only Notion CMS client, handlers, validation, security, cache, and `next-adapter.ts` (see `BACKEND.md`)
+- `public/` — `manifest.webmanifest`, `sw.js`, `icon-{64,192,512}.png`, `.well-known/security.txt`
+- `tests/` — Node native tests (`applications`, `cms-api`, `committees`, `seo`, `student-application`)
+- `next.config.ts` — Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Content-Security-Policy-Report-Only`, production-only HSTS, preview-only `X-Robots-Tag: noindex, nofollow`), `poweredByHeader: false`, `images: { unoptimized: true }`
+- `postcss.config.mjs` — `@tailwindcss/postcss` config for Tailwind CSS v4
 
-- `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts `src/App.tsx` into the `#root` element
-- `src/App.tsx` - Primary application component and the usual starting point for UI work (starts as a minimal stub that can be replaced directly for self-contained prototypes)
-- `src/index.css` - Global CSS entrypoint and Tailwind CSS v4 import
-- `index.html` - Vite HTML shell containing the `#root` element and loading `src/main.tsx`
-- `package.json` - Project dependencies and the Vite build, development, preview, and formatting scripts
-- `vite.config.ts` - Vite configuration with React and Tailwind CSS v4 plugins plus the `@` alias for `src`
-- `.mise.toml` - Toolchain versions for Node.js and pnpm
+## Non-Negotiable Architecture & Security Rules
 
-## Dependencies
+- Browser code communicates **exclusively** with `/api/v1/*`. Never call Notion from client code.
+- Never put credentials, tokens, or private data-source IDs in `NEXT_PUBLIC_*`, `src/`, logs, or commits.
+- Keep `server-only` in Next.js-only wrappers (`src/lib/seo-data.ts`), not inside `server/notion/*`, so `node --test tests/*.test.ts` stays runnable without Next.js loaders.
+- Preserve the three strictly isolated Notion integrations: `PUBLIC_CONTENT`, `FORM_INTAKE`, and `STUDENT_REGISTRATION`. Never connect the private Members database.
+- Keep application forms independent (separate components, validation, draft keys, and endpoints). Never merge them or fabricate production data.
+- For ESLint/TypeScript/ESM compatibility under Node 26 native tests, modules imported directly by `tests/*.test.ts` must use explicit `.ts` extensions.
+- Keep global resets inside `@layer base { ... }` in `src/index.css` so Tailwind v4 utility classes continue to apply.
+- Follow `DESIGN.md` for tokens, RTL/LTR rules, mobile-menu stacking, and contrast.
 
-- Runtime: React 19 and React DOM 19
-- Styling: Tailwind CSS v4 with the `@tailwindcss/vite` plugin
-- Build tooling: Vite 8, TypeScript 5.7, and `@vitejs/plugin-react`
-- Formatting: oxfmt
+## Code Quality
 
-## Styling
-
-This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin configured in `vite.config.ts`. `src/index.css` imports Tailwind with `@import 'tailwindcss';`. Use Tailwind utility classes directly in JSX and put global CSS or Tailwind v4 theme customization in `src/index.css`. This scaffold does not need a Tailwind config file or PostCSS config.
-
-`src/main.tsx` imports `src/index.css`, so global font wiring belongs in `src/index.css`. Keep CSS `@import` statements first, then add any `@font-face` rules and font-family defaults there.
-
-Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascade layer overrides every layer regardless of specificity. Put global element styles, such as resets and defaults for `body`, headings, `button`, or `input`, inside `@layer base { ... }` so utility classes on those elements still apply. Tailwind's Preflight already applies `box-sizing: border-box`, removes default margins, and sets `font: inherit` on form controls, so do not repeat those rules.
-
-## Code quality
-
-- Use double quotes for strings containing apostrophes (`"We're here to help"`), or escape them in single-quoted strings. An unescaped apostrophe in a single-quoted string breaks the build.
-- Ensure JSX tags are closed and braces are balanced.
-- Export components as default exports.
+- Use double quotes for strings containing apostrophes (`"We're here to help"`).
+- Export components as default exports where expected by Next.js or existing imports.
+- Do not overwrite user edits or commit `.env`, `*.key`, or `*.csr`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

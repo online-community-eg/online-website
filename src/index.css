@@ -564,6 +564,10 @@ html[lang="ar"] .badge {
   backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: 0 12px 30px -22px rgb(0 0 0 / 0.6);
 }
+.site-header.is-scrolled.is-open {
+  background: var(--color-navy);
+  backdrop-filter: none;
+}
 .site-header.is-scrolled::after,
 .site-header.is-open::after {
   opacity: 1;
@@ -675,8 +679,9 @@ html[lang="ar"] .badge {
 .mobile-menu {
   position: fixed;
   inset: var(--menu-top, 4.75rem) 0 0;
-  z-index: 1;
+  z-index: 49;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background:
     radial-gradient(70% 50% at 100% 100%, rgb(58 154 217 / 0.2), transparent 70%), var(--color-navy);
   visibility: hidden;
@@ -1906,6 +1911,31 @@ html[lang="ar"] .event-row h3 {
   font-weight: 600;
   color: var(--color-blue);
 }
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.profile-link {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--color-ice);
+  color: var(--color-deep);
+  transition: all var(--dur) var(--ease);
+}
+.profile-link:hover {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: var(--color-bright);
+  transform: translateY(-2px);
+}
 
 /* chips, toolbar */
 .toolbar {
@@ -2669,6 +2699,18 @@ html[lang="ar"] .article-body p:first-child::first-letter {
   border-color: var(--color-bright);
   color: var(--color-navy);
   transform: translateY(-3px);
+}
+.surface-mist .social-icons .social-link,
+.surface-ice .social-icons .social-link {
+  border-color: var(--line);
+  background: var(--color-white);
+  color: var(--ink);
+}
+.surface-mist .social-icons .social-link:hover,
+.surface-ice .social-icons .social-link:hover {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: var(--color-bright);
 }
 .social-tiles {
   display: grid;

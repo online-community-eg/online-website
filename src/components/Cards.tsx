@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin, MonitorSmartphone, Signal } from "lucide-react";
+import { CalendarDays, Clock, Globe, MapPin, MonitorSmartphone, Signal } from "lucide-react";
 import { formatDate, useLang, useT } from "../i18n";
 import { href } from "../lib/router";
 import type { CommunityEvent, Course, NewsArticle, PublicProfile } from "../services";
+import { isSafeHttpsUrl } from "../services/policy";
 import Img from "./Img";
-import { LogoMark } from "./Icons";
+import { BrandIcon, LogoMark } from "./Icons";
 import { Arrow } from "./ui";
 
 export function NewsCard({ article }: { article: NewsArticle }) {
@@ -203,6 +204,37 @@ export function CourseCard({ course }: { course: Course }) {
 }
 
 export function ProfileCard({ profile }: { profile: PublicProfile }) {
+  const t = useT();
+  const links = [
+    profile.linkedinUrl && isSafeHttpsUrl(profile.linkedinUrl)
+      ? {
+          key: "linkedin",
+          url: profile.linkedinUrl,
+          label: `${profile.name} — LinkedIn`,
+          title: "LinkedIn",
+          icon: <BrandIcon name="linkedin" size={16} />,
+        }
+      : null,
+    profile.githubUrl && isSafeHttpsUrl(profile.githubUrl)
+      ? {
+          key: "github",
+          url: profile.githubUrl,
+          label: `${profile.name} — GitHub`,
+          title: "GitHub",
+          icon: <BrandIcon name="github" size={16} />,
+        }
+      : null,
+    profile.portfolioUrl && isSafeHttpsUrl(profile.portfolioUrl)
+      ? {
+          key: "portfolio",
+          url: profile.portfolioUrl,
+          label: t(`${profile.name} — Portfolio`, `${profile.name} — معرض الأعمال`),
+          title: t("Portfolio", "معرض الأعمال"),
+          icon: <Globe size={16} aria-hidden />,
+        }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
+
   return (
     <article className="profile-card">
       <div className="profile-photo">
@@ -218,6 +250,25 @@ export function ProfileCard({ profile }: { profile: PublicProfile }) {
         <h3>{profile.name}</h3>
         <p className="profile-role">{profile.role}</p>
         <p className="card-text">{profile.bio}</p>
+        {links.length > 0 && (
+          <ul className="profile-links" aria-label={t("Profile links", "روابط الملف")}>
+            {links.map((link) => (
+              <li key={link.key}>
+                <a
+                  className="profile-link"
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={link.label}
+                  title={link.title}
+                >
+                  {link.icon}
+                  <span className="sr-only">{link.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </article>
   );

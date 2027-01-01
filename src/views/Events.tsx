@@ -5,7 +5,7 @@ import { CalendarDays, CalendarX2, Clock, ExternalLink, MapPin } from "lucide-re
 import { formatDate, useLang, useT } from "../i18n";
 import { href } from "../lib/router";
 import { useResource } from "../lib/useResource";
-import { content, type EventScope } from "../services";
+import { content, type CommunityEvent, type EventScope } from "../services";
 import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
 import Img from "../components/Img";
@@ -13,12 +13,21 @@ import { DateTile, EventRow } from "../components/Cards";
 import { useToast } from "../components/Toast";
 import { Async, CardSkeletons, Chips, EmptyState, TextLink } from "../components/ui";
 
-function EventList({ initialScope }: { initialScope: EventScope }) {
+function EventList({
+  initialScope,
+  initialEvents,
+}: {
+  initialScope: EventScope;
+  initialEvents?: CommunityEvent[];
+}) {
   const t = useT();
   const { lang } = useLang();
   const [scope, setScope] = useState<EventScope>(initialScope);
   const [category, setCategory] = useState("all");
-  const events = useResource((signal) => content.listEvents(lang, scope, signal), [lang, scope]);
+  const events = useResource((signal) => content.listEvents(lang, scope, signal), [lang, scope], {
+    initialData: initialEvents,
+    initialDeps: ["en", initialScope],
+  });
   return (
     <>
       <PageHero
@@ -103,11 +112,20 @@ function EventList({ initialScope }: { initialScope: EventScope }) {
   );
 }
 
-function EventDetail({ id }: { id: string }) {
+function EventDetail({
+  id,
+  initialEvent,
+}: {
+  id: string;
+  initialEvent?: { event: CommunityEvent; scope: EventScope } | null;
+}) {
   const t = useT();
   const { lang } = useLang();
   const toast = useToast();
-  const result = useResource((signal) => content.getEvent(lang, id, signal), [lang, id]);
+  const result = useResource((signal) => content.getEvent(lang, id, signal), [lang, id], {
+    initialData: initialEvent === undefined ? undefined : initialEvent,
+    initialDeps: ["en", id],
+  });
   return (
     <Async
       resource={result}
@@ -237,7 +255,19 @@ function EventDetail({ id }: { id: string }) {
   );
 }
 
-export default function Events({ id }: { id?: string }) {
-  if (id === "past") return <EventList initialScope="past" />;
-  return id ? <EventDetail id={id} /> : <EventList initialScope="upcoming" />;
+export default function Events({
+  id,
+  initialEvents,
+  initialEvent,
+}: {
+  id?: string;
+  initialEvents?: CommunityEvent[];
+  initialEvent?: { event: CommunityEvent; scope: EventScope } | null;
+}) {
+  if (id === "past") return <EventList initialScope="past" initialEvents={initialEvents} />;
+  return id ? (
+    <EventDetail id={id} initialEvent={initialEvent} />
+  ) : (
+    <EventList initialScope="upcoming" initialEvents={initialEvents} />
+  );
 }

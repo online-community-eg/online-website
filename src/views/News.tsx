@@ -5,7 +5,7 @@ import { Link2, Newspaper, Search, Share2 } from "lucide-react";
 import { formatDate, formatNumber, useLang, useT } from "../i18n";
 import { href } from "../lib/router";
 import { useResource } from "../lib/useResource";
-import { content } from "../services";
+import { content, type NewsArticle, type Page } from "../services";
 import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
 import Img from "../components/Img";
@@ -14,13 +14,16 @@ import { FeaturedNews, NewsCard } from "../components/Cards";
 import { useToast } from "../components/Toast";
 import { Async, CardSkeletons, Chips, EmptyState, SectionHeader, TextLink } from "../components/ui";
 
-function NewsList() {
+function NewsList({ initialList }: { initialList?: Page<NewsArticle> }) {
   const t = useT();
   const { lang } = useLang();
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
-  const news = useResource((signal) => content.listNews(lang, page, signal), [lang, page]);
+  const news = useResource((signal) => content.listNews(lang, page, signal), [lang, page], {
+    initialData: initialList,
+    initialDeps: ["en", 1],
+  });
 
   return (
     <>
@@ -213,10 +216,19 @@ function ShareBar({ title }: { title: string }) {
   );
 }
 
-function Article({ slug }: { slug: string }) {
+function Article({
+  slug,
+  initialArticle,
+}: {
+  slug: string;
+  initialArticle?: { article: NewsArticle; related: NewsArticle[] } | null;
+}) {
   const t = useT();
   const { lang } = useLang();
-  const result = useResource((signal) => content.getArticle(lang, slug, signal), [lang, slug]);
+  const result = useResource((signal) => content.getArticle(lang, slug, signal), [lang, slug], {
+    initialData: initialArticle === undefined ? undefined : initialArticle,
+    initialDeps: ["en", slug],
+  });
   const notFound = useMemo(
     () => (
       <section className="section">
@@ -299,6 +311,18 @@ function Article({ slug }: { slug: string }) {
   );
 }
 
-export default function News({ slug }: { slug?: string }) {
-  return slug ? <Article slug={slug} /> : <NewsList />;
+export default function News({
+  slug,
+  initialList,
+  initialArticle,
+}: {
+  slug?: string;
+  initialList?: Page<NewsArticle>;
+  initialArticle?: { article: NewsArticle; related: NewsArticle[] } | null;
+}) {
+  return slug ? (
+    <Article slug={slug} initialArticle={initialArticle} />
+  ) : (
+    <NewsList initialList={initialList} />
+  );
 }

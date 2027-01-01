@@ -28,6 +28,7 @@ import { AppError } from "../server/security/errors.ts";
 import { validateInstructorApplication } from "../server/validation/instructor-application.ts";
 import { validateMemberApplication } from "../server/validation/member-application.ts";
 import { MAX_PDF_CV_BYTES, validatePdfFile } from "../server/validation/pdf.ts";
+import { pathnameToPageKey } from "../src/lib/router.ts";
 import {
   clearInstructorDraft,
   loadInstructorDraft,
@@ -313,60 +314,79 @@ describe("Two public application pages, forms, drafts & obsolete UI removed", ()
     assert.equal(loadInstructorDraft({ storage, now: now + MEMBER_DRAFT_TTL_MS + 1 }), null);
   });
 
-  it("exposes ONLY Student and Instructor public pages/routes while keeping backend modules unlinked", () => {
-    // Obsolete public UI pages/forms/services/drafts are removed
-    assert.equal(fs.existsSync("src/pages/MemberApplicationPage.tsx"), false);
-    assert.equal(fs.existsSync("src/pages/CourseRegistrationPage.tsx"), false);
-    assert.equal(fs.existsSync("src/forms/MemberApplicationForm.tsx"), false);
-    assert.equal(fs.existsSync("src/forms/CourseRegistrationForm.tsx"), false);
-    assert.equal(fs.existsSync("src/forms/member-draft.ts"), false);
-    assert.equal(fs.existsSync("src/forms/course-registration-draft.ts"), false);
-    assert.equal(fs.existsSync("src/services/member-application.ts"), false);
-    assert.equal(fs.existsSync("src/services/course-registration.ts"), false);
+  it("exposes only membership and course registration pages while keeping backends separate", () => {
+    // Obsolete combined universal form files stay removed
     assert.equal(fs.existsSync("src/forms/RecruitmentForm.tsx"), false);
     assert.equal(fs.existsSync("src/forms/ApplicationForm.tsx"), false);
     assert.equal(fs.existsSync("src/pages/Forms.tsx"), false);
 
-    // Internal backend handlers stay intact (unlinked from public UI)
+    // All four backend handlers & route adapters exist
     assert.ok(fs.existsSync("server/handlers/v1/applications.ts"));
+    assert.ok(fs.existsSync("server/handlers/v1/instructor-applications.ts"));
+    assert.ok(fs.existsSync("server/handlers/v1/student-applications.ts"));
     assert.ok(fs.existsSync("server/handlers/v1/course-registrations.ts"));
     assert.ok(fs.existsSync("app/api/v1/applications/route.ts"));
+    assert.ok(fs.existsSync("app/api/v1/instructor-applications/route.ts"));
+    assert.ok(fs.existsSync("app/api/v1/student-applications/route.ts"));
     assert.ok(fs.existsSync("app/api/v1/course-registrations/route.ts"));
 
-    // Only two public application journeys exist (migrated to Next.js App Router views)
-    assert.ok(fs.existsSync("src/views/StudentApplicationPage.tsx"));
-    assert.ok(fs.existsSync("src/views/InstructorApplicationPage.tsx"));
-    assert.ok(fs.existsSync("app/apply/student/page.tsx"));
-    assert.ok(fs.existsSync("app/apply/instructor/page.tsx"));
-    assert.ok(fs.existsSync("src/forms/StudentApplicationForm.tsx"));
+    // Only the membership and course-registration journeys remain public.
+    assert.ok(fs.existsSync("src/views/MemberApplicationPage.tsx"));
+    assert.ok(fs.existsSync("src/views/CourseRegistrationPage.tsx"));
+    assert.ok(fs.existsSync("app/apply/member/page.tsx"));
+    assert.ok(fs.existsSync("app/courses/register/page.tsx"));
+    assert.equal(fs.existsSync("src/views/InstructorApplicationPage.tsx"), false);
+    assert.equal(fs.existsSync("src/views/StudentApplicationPage.tsx"), false);
+    assert.equal(fs.existsSync("app/apply/instructor/page.tsx"), false);
+    assert.equal(fs.existsSync("app/apply/student/page.tsx"), false);
+    assert.ok(fs.existsSync("src/forms/MemberApplicationForm.tsx"));
     assert.ok(fs.existsSync("src/forms/InstructorApplicationForm.tsx"));
+    assert.ok(fs.existsSync("src/forms/StudentApplicationForm.tsx"));
+    assert.ok(fs.existsSync("src/forms/CourseRegistrationForm.tsx"));
+    assert.ok(fs.existsSync("src/forms/member-draft.ts"));
+    assert.ok(fs.existsSync("src/forms/course-registration-draft.ts"));
+    assert.ok(fs.existsSync("src/services/member-application.ts"));
+    assert.ok(fs.existsSync("src/services/course-registration.ts"));
+    assert.ok(fs.existsSync("app/not-found.tsx"));
 
     const routerSrc = fs.readFileSync("src/lib/router.ts", "utf8");
-    assert.ok(routerSrc.includes("apply-student"));
-    assert.ok(routerSrc.includes("apply-instructor"));
-    assert.equal(routerSrc.includes("apply-member"), false);
-    assert.equal(routerSrc.includes("courses-register"), false);
-    assert.equal(routerSrc.includes('"join"'), false);
-    assert.equal(routerSrc.includes('"register"'), false);
-    assert.equal(routerSrc.includes('"teach"'), false);
+    assert.equal(routerSrc.includes("apply-student"), false);
+    assert.ok(routerSrc.includes("apply-member"));
+    assert.equal(routerSrc.includes("apply-instructor"), false);
+    assert.ok(routerSrc.includes("courses-register"));
+    assert.equal(pathnameToPageKey("/apply/student"), "not-found");
+    assert.equal(pathnameToPageKey("/apply/instructor"), "not-found");
+    assert.equal(pathnameToPageKey("/apply/member"), "apply-member");
+    assert.equal(pathnameToPageKey("/courses/register"), "courses-register");
 
     const instructorSrc = fs.readFileSync("src/forms/InstructorApplicationForm.tsx", "utf8");
     const studentSrc = fs.readFileSync("src/forms/StudentApplicationForm.tsx", "utf8");
+    const memberSrc = fs.readFileSync("src/forms/MemberApplicationForm.tsx", "utf8");
+    const courseRegSrc = fs.readFileSync("src/forms/CourseRegistrationForm.tsx", "utf8");
     assert.equal(instructorSrc.includes("First Learning Track"), false);
+    assert.equal(memberSrc.includes("First Learning Track"), false);
+    assert.equal(memberSrc.includes("Previous Teaching"), false);
     assert.equal(studentSrc.includes("University Student ID"), false);
     assert.equal(studentSrc.includes("FileUpload"), false);
+    assert.equal(courseRegSrc.includes("FileUpload"), false);
 
-    // Home fetches live committees/tracks; full CommitteeExplorer lives on instructor pages
+    // Home and the instructor directory fetch live committees/tracks.
     const homeSrc = fs.readFileSync("src/views/Home.tsx", "utf8");
     const instructorsSrc = fs.readFileSync("src/views/Instructors.tsx", "utf8");
-    const instructorPageSrc = fs.readFileSync("src/views/InstructorApplicationPage.tsx", "utf8");
     const committeesCompSrc = fs.readFileSync("src/components/Committees.tsx", "utf8");
+    const socialSrc = fs.readFileSync("src/components/Social.tsx", "utf8");
     assert.equal(homeSrc.includes("<CommitteeExplorer"), false);
     assert.ok(homeSrc.includes('fetchCommittees(lang, "instructor", signal)'));
+    assert.ok(homeSrc.includes('href("apply", "member")'));
+    assert.ok(homeSrc.includes('href("courses", "register")'));
+    assert.equal(homeSrc.includes('href("apply", "student")'), false);
+    assert.equal(homeSrc.includes('href("apply", "instructor")'), false);
     assert.ok(instructorsSrc.includes("<CommitteeExplorer"));
-    assert.ok(instructorPageSrc.includes("<CommitteeExplorer"));
     assert.ok(committeesCompSrc.includes('fetchCommittees(lang, "instructor", signal)'));
     assert.equal(committeesCompSrc.includes('href("apply", "student")'), false);
-    assert.ok(committeesCompSrc.includes('href("apply", "instructor")'));
+    assert.equal(committeesCompSrc.includes('href("apply", "instructor")'), false);
+    assert.ok(committeesCompSrc.includes('href("apply", "member")'));
+    assert.equal(socialSrc.includes("discord"), false);
+    assert.equal(socialSrc.includes("is-placeholder"), false);
   });
 });

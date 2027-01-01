@@ -189,8 +189,8 @@ export default function About() {
               {t("There’s a place for you here.", "هناك مكان لك هنا.")}
             </h2>
           </div>
-          <ButtonLink to={href("apply", "student")}>
-            {t("Join as a Learner", "انضم كمتعلّم")}
+          <ButtonLink to={href("apply", "member")}>
+            {t("Apply as a Member", "التقديم كعضو")}
           </ButtonLink>
         </div>
       </section>

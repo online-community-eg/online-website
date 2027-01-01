@@ -4,7 +4,7 @@ import { ArrowDown, BookOpen, CalendarDays, Newspaper } from "lucide-react";
 import { pick, useLang, useT } from "../i18n";
 import { href } from "../lib/router";
 import { useResource } from "../lib/useResource";
-import { content } from "../services";
+import { content, type HomeContent } from "../services";
 import { fetchCommittees, type CommitteeTrack } from "../services/committees";
 import { beliefs } from "../content/copy";
 import { ActivityList } from "../components/Committees";
@@ -45,8 +45,8 @@ function Hero() {
             )}
           </p>
           <div className="hero-actions">
-            <ButtonLink to={href("apply", "student")}>
-              {t("Join as a Learner", "انضم كمتعلّم")}
+            <ButtonLink to={href("apply", "member")}>
+              {t("Apply as a Member", "التقديم كعضو")}
             </ButtonLink>
             <button
               type="button"
@@ -174,8 +174,8 @@ function Committees() {
             "المسارات التقنية واللجان التشغيلية في ONLINE.",
           )}
           action={
-            <TextLink to={href("apply", "instructor")}>
-              {t("Teach with ONLINE", "درّب مع ONLINE")}
+            <TextLink to={href("apply", "member")}>
+              {t("Apply as a Member", "التقديم كعضو")}
             </TextLink>
           }
         />
@@ -215,10 +215,13 @@ function Committees() {
   );
 }
 
-function Featured() {
+function Featured({ initialHome }: { initialHome?: HomeContent }) {
   const t = useT();
   const { lang } = useLang();
-  const home = useResource((signal) => content.getHome(lang, signal), [lang]);
+  const home = useResource((signal) => content.getHome(lang, signal), [lang], {
+    initialData: initialHome,
+    initialDeps: ["en"],
+  });
   return (
     <>
       <section className="section">
@@ -339,16 +342,16 @@ function JoinBand() {
         <Reveal className="join-band-side">
           <p>
             {t(
-              "Start learning with ONLINE as a student, or share your expertise by applying to teach.",
-              "ابدأ التعلّم مع ONLINE كطالب، أو شارك خبرتك بالتقديم للتدريب.",
+              "Apply to join ONLINE as a member and find your place in our community.",
+              "قدّم للانضمام إلى ONLINE كعضو واعثر على مكانك في مجتمعنا.",
             )}
           </p>
           <div className="hero-actions">
-            <ButtonLink to={href("apply", "student")}>
-              {t("Join as a Learner", "انضم كمتعلّم")}
+            <ButtonLink to={href("apply", "member")}>
+              {t("Apply as a Member", "التقديم كعضو")}
             </ButtonLink>
-            <ButtonLink to={href("apply", "instructor")} variant="secondary">
-              {t("Teach with ONLINE", "درّب مع ONLINE")}
+            <ButtonLink to={href("courses", "register")} variant="secondary">
+              {t("Course Registration", "التسجيل في الدورات")}
             </ButtonLink>
           </div>
         </Reveal>
@@ -357,14 +360,14 @@ function JoinBand() {
   );
 }
 
-export default function Home() {
+export default function Home({ initialHome }: { initialHome?: HomeContent }) {
   return (
     <>
       <Hero />
       <Intro />
       <Beliefs />
       <Committees />
-      <Featured />
+      <Featured initialHome={initialHome} />
       <JoinBand />
     </>
   );

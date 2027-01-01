@@ -299,9 +299,17 @@ export function mapInstructorPage(
 ): PublicInstructorItem | null {
   if (!isPublicInstructorPage(page)) return null;
   const props = page.properties ?? {};
-  const name = readText(props["Name"]);
+  const name =
+    readText(props["Name"]) ||
+    [readText(props["First Name"]), readText(props["Last Name"])]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
   if (!name) return null;
   const specializations = readMultiSelect(props["Specialization"]);
+  const linkedinRaw = readText(props["LinkedIn Profile"]);
+  const githubRaw = readText(props["GitHub"]);
+  const portfolioRaw = readText(props["Portfolio / Personal Website"]);
   return {
     id: page.id,
     name,
@@ -317,6 +325,9 @@ export function mapInstructorPage(
       width: 480,
       height: 480,
     }),
+    linkedinUrl: isSafeHttpsUrl(linkedinRaw) ? linkedinRaw : undefined,
+    githubUrl: isSafeHttpsUrl(githubRaw) ? githubRaw : undefined,
+    portfolioUrl: isSafeHttpsUrl(portfolioRaw) ? portfolioRaw : undefined,
   };
 }
 
@@ -395,11 +406,16 @@ export const COURSE_QUERY_PROPERTIES = [
 
 export const INSTRUCTOR_QUERY_PROPERTIES = [
   "Name",
+  "First Name",
+  "Last Name",
   "Bio",
   "Specialization",
   "Instructor Status",
   "Public Profile",
   "Photo",
+  "LinkedIn Profile",
+  "GitHub",
+  "Portfolio / Personal Website",
 ] as const;
 
 function readLocalizedTextPair(

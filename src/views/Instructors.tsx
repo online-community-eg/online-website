@@ -4,17 +4,24 @@ import { UsersRound } from "lucide-react";
 import { useLang, useT } from "../i18n";
 import { href } from "../lib/router";
 import { useResource } from "../lib/useResource";
-import { content } from "../services";
+import { content, type PublicProfile } from "../services";
 import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
 import { ProfileCard } from "../components/Cards";
 import { CommitteeExplorer } from "../components/Committees";
 import { Async, ButtonLink, CardSkeletons, EmptyState, SectionHeader } from "../components/ui";
 
-export default function Instructors() {
+export default function Instructors({
+  initialInstructors,
+}: {
+  initialInstructors?: PublicProfile[];
+}) {
   const t = useT();
   const { lang } = useLang();
-  const list = useResource((signal) => content.listInstructors(lang, signal), [lang]);
+  const list = useResource((signal) => content.listInstructors(lang, signal), [lang], {
+    initialData: initialInstructors,
+    initialDeps: ["en"],
+  });
   return (
     <>
       <PageHero
@@ -73,19 +80,19 @@ export default function Instructors() {
         <div className="container">
           <div className="cta-panel instructors-cta-bar">
             <div>
-              <p className="eyebrow">{t("Teach with us", "درّب معنا")}</p>
+              <p className="eyebrow">{t("Join ONLINE", "انضم إلى ONLINE")}</p>
               <h2 className="section-title">
-                {t("Know something worth teaching?", "لديك ما يستحق أن تعلّمه؟")}
+                {t("Want to be part of our community?", "هل ترغب في أن تكون جزءًا من مجتمعنا؟")}
               </h2>
               <p className="section-lead">
                 {t(
-                  "Share your expertise with students who want to learn it properly.",
-                  "شارك خبرتك مع طلاب يريدون تعلّمها كما يجب.",
+                  "Apply for membership and find a way to contribute to ONLINE.",
+                  "قدّم طلب العضوية واكتشف كيف يمكنك المساهمة في ONLINE.",
                 )}
               </p>
             </div>
-            <ButtonLink to={href("apply", "instructor")}>
-              {t("Teach with ONLINE", "درّب مع ONLINE")}
+            <ButtonLink to={href("apply", "member")}>
+              {t("Apply as a Member", "التقديم كعضو")}
             </ButtonLink>
           </div>
         </div>

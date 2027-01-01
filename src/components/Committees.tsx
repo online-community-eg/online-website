@@ -49,17 +49,19 @@ function CommitteeSkeleton({ tone }: { tone: "dark" | "light" }) {
 }
 
 /**
- * Interactive committee explorer for instructors only.
+ * Interactive committee explorer.
  * Fetches ALL committees/tracks (Active & Inactive) from
  * `GET /api/v1/committees?audience=instructor` and only exposes the
- * instructor application call to action.
+ * membership application call to action.
  */
 export function CommitteeExplorer({
   tone = "dark",
   onApplyClick,
+  applyLabel,
 }: {
   tone?: "dark" | "light";
   onApplyClick?: () => void;
+  applyLabel?: string;
 }) {
   const { lang } = useLang();
   const t = useT();
@@ -163,18 +165,18 @@ export function CommitteeExplorer({
         <div className="committee-panel-foot">
           {onApplyClick ? (
             <button type="button" className="btn btn-primary btn-small" onClick={onApplyClick}>
-              {t("Teach with ONLINE", "درّب مع ONLINE")}
+              {applyLabel ?? t("Apply as a Member", "التقديم كعضو")}
             </button>
           ) : (
-            <ButtonLink to={href("apply", "instructor")} className="btn-small">
-              {t("Teach with ONLINE", "درّب مع ONLINE")}
+            <ButtonLink to={href("apply", "member")} className="btn-small">
+              {applyLabel ?? t("Apply as a Member", "التقديم كعضو")}
             </ButtonLink>
           )}
           {!isActive && (
             <p className="committee-closed-note" style={{ marginTop: "0.75rem" }}>
               {t(
-                "Currently inactive operationally — instructors may still apply for this committee.",
-                "غير نشط تشغيليًا حاليًا — يمكن للمدربين التقديم لهذه اللجنة.",
+                "Currently inactive operationally — you can still choose this committee in your membership application.",
+                "غير نشط تشغيليًا حاليًا — ما زال بإمكانك اختيار هذه اللجنة في طلب العضوية.",
               )}
             </p>
           )}

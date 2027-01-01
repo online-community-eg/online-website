@@ -6,6 +6,7 @@ import { href } from "../lib/router";
 import { siteConfig } from "../config/site";
 import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
+import { SocialLinks } from "../components/Social";
 import { ButtonLink, SectionHeader } from "../components/ui";
 
 export default function Partnerships() {
@@ -211,6 +212,9 @@ export default function Partnerships() {
             <a className="email-inline" href={mail} dir="ltr">
               {siteConfig.contactEmail}
             </a>
+            <div style={{ marginTop: "1.25rem" }}>
+              <SocialLinks />
+            </div>
           </div>
           <ButtonLink to={href("contact")} variant="secondary">
             {t("All contact channels", "كل قنوات التواصل")}

@@ -52,6 +52,9 @@ export type PublicProfile = {
   role: string;
   bio: string;
   photo?: Media;
+  linkedinUrl?: string;
+  githubUrl?: string;
+  portfolioUrl?: string;
 };
 
 export type Page<T> = { items: T[]; page: number; hasMore: boolean };

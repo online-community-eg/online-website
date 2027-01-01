@@ -5,17 +5,20 @@ import { BookOpen, Check } from "lucide-react";
 import { useLang, useT } from "../i18n";
 import { href } from "../lib/router";
 import { useResource } from "../lib/useResource";
-import { content } from "../services";
+import { content, type Course } from "../services";
 import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
 import { CourseCard, CourseFacts } from "../components/Cards";
 import { Async, ButtonLink, CardSkeletons, Chips, EmptyState, TextLink } from "../components/ui";
 
-function Catalogue() {
+function Catalogue({ initialCourses }: { initialCourses?: Course[] }) {
   const t = useT();
   const { lang } = useLang();
   const [category, setCategory] = useState("all");
-  const courses = useResource((signal) => content.listOpenCourses(lang, signal), [lang]);
+  const courses = useResource((signal) => content.listOpenCourses(lang, signal), [lang], {
+    initialData: initialCourses,
+    initialDeps: ["en"],
+  });
   return (
     <>
       <PageHero
@@ -27,8 +30,8 @@ function Catalogue() {
           </>
         }
         lead={t(
-          "Current courses published by ONLINE. Interested in learning with us? Join as a learner.",
-          "الدورات المنشورة حاليًا من ONLINE. هل تودّ التعلّم معنا؟ انضم كمتعلّم.",
+          "Current courses published by ONLINE. To join the community, apply for membership.",
+          "الدورات المنشورة حاليًا من ONLINE. للانضمام إلى المجتمع، قدّم طلب العضوية.",
         )}
       />
       <section className="section section-tight">
@@ -41,12 +44,12 @@ function Catalogue() {
                     icon={<BookOpen size={28} />}
                     title={t("Registration isn’t open right now", "التسجيل غير متاح حاليًا")}
                     body={t(
-                      "New courses open each term. Follow ONLINE on our social channels to hear first, or apply to teach a course yourself.",
-                      "تُفتح دورات جديدة كل فصل دراسي. تابع ONLINE على قنواتنا لتعرف أولًا، أو تقدّم لتدريس دورة بنفسك.",
+                      "New courses open each term. Follow ONLINE on our social channels to hear first, or apply for community membership.",
+                      "تُفتح دورات جديدة كل فصل دراسي. تابع ONLINE على قنواتنا لتعرف أولًا، أو قدّم طلب العضوية.",
                     )}
                     action={
-                      <ButtonLink to={href("apply", "instructor")} variant="secondary">
-                        {t("Teach with ONLINE", "درّب مع ONLINE")}
+                      <ButtonLink to={href("apply", "member")} variant="secondary">
+                        {t("Apply as a Member", "التقديم كعضو")}
                       </ButtonLink>
                     }
                   />
@@ -67,8 +70,8 @@ function Catalogue() {
                         })),
                       ]}
                     />
-                    <TextLink to={href("apply", "student")}>
-                      {t("Join as a Learner", "انضم كمتعلّم")}
+                    <TextLink to={href("courses", "register")}>
+                      {t("Register for a course", "سجّل في دورة")}
                     </TextLink>
                   </div>
                   <Reveal className="card-grid" stagger key={category}>
@@ -86,10 +89,13 @@ function Catalogue() {
   );
 }
 
-function CourseDetail({ id }: { id: string }) {
+function CourseDetail({ id, initialCourse }: { id: string; initialCourse?: Course | null }) {
   const t = useT();
   const { lang } = useLang();
-  const course = useResource((signal) => content.getCourse(lang, id, signal), [lang, id]);
+  const course = useResource((signal) => content.getCourse(lang, id, signal), [lang, id], {
+    initialData: initialCourse === undefined ? undefined : initialCourse,
+    initialDeps: ["en", id],
+  });
   return (
     <Async
       resource={course}
@@ -152,13 +158,19 @@ function CourseDetail({ id }: { id: string }) {
                 </div>
                 <aside className="detail-aside">
                   <CourseFacts course={c} />
-                  <ButtonLink to={href("apply", "student")} className="btn-block">
-                    {t("Join as a Learner", "انضم كمتعلّم")}
+                  <ButtonLink
+                    to={`${href("courses", "register")}?course=${encodeURIComponent(c.id)}`}
+                    className="btn-block"
+                  >
+                    {t("Register for this course", "سجّل في هذه الدورة")}
                   </ButtonLink>
+                  <TextLink to={href("apply", "member")}>
+                    {t("Or apply as a member", "أو قدّم كعضو")}
+                  </TextLink>
                   <p className="aside-note">
                     {t(
-                      "Apply as a learner to share your preferred learning tracks.",
-                      "قدّم كمتعلّم لتحديد مساراتك التعليمية المفضّلة.",
+                      "Select up to two open courses. Membership applications use a separate form.",
+                      "اختر حتى دورتين متاحتين. طلبات العضوية لها نموذج منفصل.",
                     )}
                   </p>
                 </aside>
@@ -171,6 +183,18 @@ function CourseDetail({ id }: { id: string }) {
   );
 }
 
-export default function Courses({ id }: { id?: string }) {
-  return id ? <CourseDetail id={id} /> : <Catalogue />;
+export default function Courses({
+  id,
+  initialCourses,
+  initialCourse,
+}: {
+  id?: string;
+  initialCourses?: Course[];
+  initialCourse?: Course | null;
+}) {
+  return id ? (
+    <CourseDetail id={id} initialCourse={initialCourse} />
+  ) : (
+    <Catalogue initialCourses={initialCourses} />
+  );
 }

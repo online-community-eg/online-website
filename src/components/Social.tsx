@@ -7,32 +7,27 @@ import { useT } from "../i18n";
 import { BrandIcon } from "./Icons";
 import { useToast } from "./Toast";
 
-/** Social links from config. Unconfigured channels stay visible as clearly marked placeholders. */
+/** Only configured official profiles are displayed. */
 export function SocialLinks({ variant = "icons" }: { variant?: "icons" | "tiles" }) {
   const t = useT();
-  const toast = useToast();
+  const links = socialOrder
+    .map((channel) => ({ channel, name: socialNames[channel], url: siteConfig.social[channel] }))
+    .filter((link): link is { channel: SocialChannel; name: string; url: string } => link.url !== null);
+
+  if (links.length === 0) return null;
+
   return (
     <ul className={`social social-${variant}`}>
-      {socialOrder.map((channel: SocialChannel) => {
-        const url = siteConfig.social[channel];
-        const name = socialNames[channel];
+      {links.map(({ channel, name, url }) => {
         const inner = (
           <>
             <span className="social-icon">
-              {channel === "discord" ? (
-                <span aria-hidden style={{ fontSize: variant === "tiles" ? 13 : 11, fontWeight: 700 }}>
-                  DC
-                </span>
-              ) : (
-                <BrandIcon name={channel} size={variant === "tiles" ? 26 : 19} />
-              )}
+              <BrandIcon name={channel} size={variant === "tiles" ? 26 : 19} />
             </span>
             {variant === "tiles" ? (
               <span className="social-text">
                 <strong>{name}</strong>
-                <small>
-                  {url ? t("Open profile", "افتح الصفحة") : t("Link coming soon", "الرابط قريبًا")}
-                </small>
+                <small>{t("Open profile", "افتح الصفحة")}</small>
               </span>
             ) : (
               <span className="sr-only">{name}</span>
@@ -41,35 +36,15 @@ export function SocialLinks({ variant = "icons" }: { variant?: "icons" | "tiles"
         );
         return (
           <li key={channel}>
-            {url ? (
-              <a
-                className="social-link"
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={name}
-              >
-                {inner}
-              </a>
-            ) : (
-              <a
-                className="social-link is-placeholder"
-                href="/contact"
-                aria-disabled="true"
-                title={t(`${name}: link coming soon`, `${name}: الرابط قريبًا`)}
-                onClick={(e) => {
-                  e.preventDefault();
-                  toast(
-                    t(
-                      `The official ${name} link will be added soon.`,
-                      `سيُضاف رابط ${name} الرسمي قريبًا.`,
-                    ),
-                  );
-                }}
-              >
-                {inner}
-              </a>
-            )}
+            <a
+              className="social-link"
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={name}
+            >
+              {inner}
+            </a>
           </li>
         );
       })}

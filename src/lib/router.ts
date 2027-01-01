@@ -15,9 +15,9 @@ export type PageKey =
   | "news"
   | "events"
   | "courses"
+  | "courses-register"
   | "instructors"
-  | "apply-student"
-  | "apply-instructor"
+  | "apply-member"
   | "partnerships"
   | "contact"
   | "not-found";
@@ -29,10 +29,10 @@ export function pathnameToPageKey(pathname: string | null | undefined): PageKey 
   if (clean === "/about") return "about";
   if (clean === "/news" || clean.startsWith("/news/")) return "news";
   if (clean === "/events" || clean.startsWith("/events/")) return "events";
+  if (clean === "/courses/register") return "courses-register";
   if (clean === "/courses" || clean.startsWith("/courses/")) return "courses";
   if (clean === "/instructors") return "instructors";
-  if (clean === "/apply/student") return "apply-student";
-  if (clean === "/apply/instructor") return "apply-instructor";
+  if (clean === "/apply/member") return "apply-member";
   if (clean === "/partnerships") return "partnerships";
   if (clean === "/contact") return "contact";
   return "not-found";
