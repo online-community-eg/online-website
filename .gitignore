@@ -1,4 +1,5 @@
 node_modules/
+.vercel/
 .next/
 dist/
 build/
@@ -23,3 +24,5 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+.vercel
+.env*
