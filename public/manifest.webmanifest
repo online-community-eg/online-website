@@ -1,0 +1,17 @@
+{
+  "name": "ONLINE — Learn. Build. Connect.",
+  "short_name": "ONLINE",
+  "description": "Student-led technology, research and learning community at the Faculty of Computers and Artificial Intelligence, Capital University.",
+  "lang": "en",
+  "dir": "auto",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B2239",
+  "theme_color": "#0B2239",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

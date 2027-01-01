@@ -1,0 +1,383 @@
+/*
+ * Lazy-loaded with the footer. Idle motion uses the individual `translate`,
+ * `rotate` and `scale` properties; interaction choreography uses `transform`.
+ * Because the two compose, pausing idle and playing a hover never jumps.
+ */
+.sig-word-live {
+  --sig-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sig-soft: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+/* ---------- idle personalities ---------- */
+.sig-word-live .sig-o .sig-idle {
+  animation: sig-idle-o 6.4s var(--sig-soft) infinite;
+}
+.sig-word-live .o-orbit {
+  animation: sig-orbit 11s linear infinite;
+}
+.sig-word-live .sig-n1 .sig-idle {
+  animation: sig-idle-n1 5.2s var(--sig-soft) infinite;
+}
+.sig-word-live .sig-l .sig-idle {
+  animation: sig-idle-l 4.4s var(--sig-soft) -1.2s infinite;
+}
+.sig-word-live .sig-i .sig-idle {
+  animation: sig-idle-i 3.7s var(--sig-soft) -2s infinite;
+}
+.sig-word-live .i-glint i {
+  animation: sig-glint 6.8s var(--sig-soft) 1.4s infinite;
+}
+.sig-word-live .sig-n2 .sig-idle {
+  animation: sig-idle-n2 7.6s var(--sig-soft) -3s infinite;
+}
+.sig-word-live .e-top {
+  animation: sig-idle-e-top 4.8s var(--sig-soft) infinite;
+}
+.sig-word-live .e-bottom {
+  animation: sig-idle-e-bottom 5.9s var(--sig-soft) -1.5s infinite;
+}
+
+.signature-word[data-motion="on"] .sig-idle {
+  will-change: translate, rotate, scale;
+}
+
+/* Off-screen, hidden tab or reduced motion: everything holds still. */
+.signature-word[data-motion="paused"] :is(.sig-idle, .o-orbit, .i-glint i, .e-half) {
+  animation-play-state: paused;
+}
+/* Interaction interrupts the letter's idle loop, which resumes afterwards. */
+.sig-letter:is(:hover, .is-playing) .sig-idle,
+.sig-letter:is(:hover, .is-playing) .i-glint i,
+.sig-e:hover .e-half {
+  animation-play-state: paused;
+}
+
+/* ---------- interaction choreography (plays once, to completion) ---------- */
+.sig-o.is-playing .sig-play {
+  animation: sig-play-o 1.15s var(--sig-ease) both;
+}
+.sig-o.is-playing .o-burst {
+  animation: sig-burst 1.15s var(--sig-ease) both;
+}
+.sig-n1.is-playing .sig-play {
+  animation: sig-play-n1 1s var(--sig-ease) both;
+}
+.sig-l.is-playing .sig-play {
+  animation: sig-play-l 1.2s var(--sig-ease) both;
+}
+.sig-i.is-playing .sig-play {
+  animation: sig-play-i 0.95s var(--sig-ease) both;
+}
+.sig-n2.is-playing .sig-play {
+  animation: sig-play-n2 1.1s var(--sig-ease) both;
+}
+.sig-n2.is-playing .sig-play::before {
+  animation: sig-ripple 1.1s ease-out both;
+}
+.sig-n2.is-playing .sig-play::after {
+  animation: sig-ripple 1.1s ease-out 0.18s both;
+}
+.sig-e.is-playing .sig-play {
+  animation: sig-play-e 1.1s var(--sig-ease) both;
+}
+/* Idle stays in the list (paused) so it resumes from the same point afterwards. */
+.sig-e.is-playing .e-top {
+  animation:
+    sig-idle-e-top 4.8s var(--sig-soft) infinite paused,
+    sig-e-top 1.1s var(--sig-ease) both running;
+}
+.sig-e.is-playing .e-bottom {
+  animation:
+    sig-idle-e-bottom 5.9s var(--sig-soft) -1.5s infinite paused,
+    sig-e-bottom 1.1s var(--sig-ease) both running;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes sig-idle-o {
+  0%,
+  52%,
+  100% {
+    scale: 1;
+  }
+  60% {
+    scale: 1.045;
+  }
+  68% {
+    scale: 0.985;
+  }
+  76% {
+    scale: 1.012;
+  }
+  84% {
+    scale: 1;
+  }
+}
+@keyframes sig-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sig-burst {
+  0% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  40% {
+    scale: 1.7;
+  }
+  100% {
+    rotate: 360deg;
+    scale: 1;
+  }
+}
+@keyframes sig-idle-n1 {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0.018em -0.022em;
+  }
+}
+@keyframes sig-idle-l {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -0.034em;
+  }
+}
+@keyframes sig-idle-i {
+  0%,
+  100% {
+    translate: 0 0.008em;
+  }
+  50% {
+    translate: 0 -0.038em;
+  }
+}
+@keyframes sig-glint {
+  0% {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    transform: translateY(260%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(260%);
+    opacity: 0;
+  }
+}
+@keyframes sig-idle-n2 {
+  0%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  33% {
+    rotate: -1.8deg;
+  }
+  66% {
+    rotate: 1.1deg;
+    scale: 1.012;
+  }
+}
+@keyframes sig-idle-e-top {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0.028em 0;
+  }
+}
+@keyframes sig-idle-e-bottom {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: -0.02em 0;
+  }
+}
+
+@keyframes sig-play-o {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translate(0.05em, -0.02em) scale(1.06, 0.95);
+  }
+  40% {
+    transform: translate(0, -0.06em) scale(0.96, 1.05);
+  }
+  60% {
+    transform: translate(-0.05em, -0.02em) scale(1.05, 0.96);
+  }
+  80% {
+    transform: translate(0, 0.015em) scale(0.99, 1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sig-play-n1 {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: skewX(-14deg) translateX(0.03em);
+  }
+  40% {
+    transform: skewX(10deg) translateY(-0.04em);
+  }
+  62% {
+    transform: skewX(-5deg) translateY(0.01em);
+  }
+  82% {
+    transform: skewX(2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sig-play-l {
+  0% {
+    transform: none;
+  }
+  22% {
+    transform: rotate(-14deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  65% {
+    transform: rotate(-3.5deg);
+  }
+  82% {
+    transform: rotate(1.2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sig-play-i {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.14, 0.82);
+  }
+  42% {
+    transform: translateY(-0.16em) scale(0.9, 1.14);
+  }
+  62% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+  80% {
+    transform: scale(0.97, 1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sig-play-n2 {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: scale(1.09);
+  }
+  30% {
+    transform: scale(0.95);
+  }
+  48% {
+    transform: scale(1.05);
+  }
+  66% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sig-ripple {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.55);
+  }
+}
+@keyframes sig-play-e {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: perspective(4em) rotateY(-22deg);
+  }
+}
+@keyframes sig-e-top {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(0.15em);
+  }
+  56% {
+    transform: translateX(-0.05em);
+  }
+  78% {
+    transform: translateX(0.015em);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sig-e-bottom {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-0.11em);
+  }
+  56% {
+    transform: translateX(0.04em);
+  }
+  78% {
+    transform: translateX(-0.01em);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sig-play-reduced {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig-letter.is-playing .sig-play {
+    animation: sig-play-reduced 0.5s ease both;
+  }
+  .sig-letter.is-playing .o-burst,
+  .sig-letter.is-playing .e-half,
+  .sig-letter.is-playing .sig-play::before,
+  .sig-letter.is-playing .sig-play::after {
+    animation: none;
+  }
+}
