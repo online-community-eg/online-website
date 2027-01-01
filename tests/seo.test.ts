@@ -67,7 +67,7 @@ describe("Structured data (JSON-LD)", () => {
     const org = organizationJsonLd();
     assert.equal(org["@type"], "Organization");
     assert.equal(org.name, "ONLINE Community");
-    assert.equal(org.email, "online.community.eg@gmail.com");
+    assert.equal(org.email, "info@online-community.dev");
     assert.ok(Array.isArray(org.sameAs) && org.sameAs.length === 3);
     assert.ok(org.sameAs.includes("https://github.com/online-community-eg"));
 
@@ -198,7 +198,7 @@ describe("Crawler policy, PWA, and security configuration", () => {
     assert.ok(sw.includes('if (request.method !== "GET") return;'));
 
     const sec = fs.readFileSync("public/.well-known/security.txt", "utf8");
-    assert.ok(sec.includes("Contact: mailto:online.community.eg@gmail.com"));
+    assert.ok(sec.includes("Contact: mailto:info@online-community.dev"));
     assert.ok(sec.includes("Canonical: https://www.online-community.dev/.well-known/security.txt"));
   });
 

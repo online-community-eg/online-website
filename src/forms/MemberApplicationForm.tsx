@@ -12,6 +12,8 @@ import {
   isValidMemberEmail,
   isValidMemberWhatsapp,
   normalizeMemberDigits,
+  normalizeMemberGitHubUrl,
+  normalizeMemberLinkedInUrl,
   normalizeMemberWebUrl,
   type MemberDraftValues,
 } from "../../shared/member-application";
@@ -106,7 +108,6 @@ export default function MemberApplicationForm() {
   const [cv, setCv] = useState<File | null>(null);
   const [cvError, setCvError] = useState<UploadError | undefined>();
   const [dataConsent, setDataConsent] = useState(false);
-  const [honeypot, setHoneypot] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState<"idle" | "submitting" | "submitted" | "failed">("idle");
@@ -186,6 +187,9 @@ export default function MemberApplicationForm() {
   function validateStep(targetStep: number): FormErrors {
     const next: FormErrors = {};
     if (targetStep === 0) {
+      if (values.firstName.trim().length < 2) {
+        next.firstName = t("Enter your first name.", "أدخل اسمك الأول.");
+      }
       if (values.lastName.trim().length < 2) {
         next.lastName = t("Enter your last name.", "أدخل اسم العائلة.");
       }
@@ -212,14 +216,17 @@ export default function MemberApplicationForm() {
         next.departmentOther = t("Specify your department or major.", "اذكر قسمك أو تخصصك.");
       }
     } else if (targetStep === 2) {
-      if (!values.linkedinProfile.trim() || !normalizeMemberWebUrl(values.linkedinProfile)) {
+      if (!values.linkedinProfile.trim() || !normalizeMemberLinkedInUrl(values.linkedinProfile)) {
         next.linkedinProfile = t(
-          "Enter a valid HTTPS LinkedIn URL.",
-          "أدخل رابط LinkedIn صحيحًا.",
+          "Enter a valid LinkedIn profile URL (e.g. https://linkedin.com/in/your-name).",
+          "أدخل رابط ملف LinkedIn صحيحًا (مثل https://linkedin.com/in/your-name).",
         );
       }
-      if (values.github.trim() && !normalizeMemberWebUrl(values.github)) {
-        next.github = t("Enter a valid HTTPS GitHub URL.", "أدخل رابط GitHub صحيحًا.");
+      if (values.github.trim() && !normalizeMemberGitHubUrl(values.github)) {
+        next.github = t(
+          "Enter a valid GitHub profile URL (e.g. https://github.com/username).",
+          "أدخل رابط حساب GitHub صحيحًا (مثل https://github.com/username).",
+        );
       }
       if (values.portfolio.trim() && !normalizeMemberWebUrl(values.portfolio)) {
         next.portfolio = t("Enter a valid HTTPS URL.", "أدخل رابطًا صحيحًا.");
@@ -299,7 +306,7 @@ export default function MemberApplicationForm() {
     setErrorMessage("");
     try {
       const receipt = await submitMemberApplication({
-        firstName: values.firstName.trim() || undefined,
+        firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         whatsappNumber: normalizeMemberDigits(values.whatsappNumber).trim(),
         email: values.email.trim(),
@@ -310,8 +317,11 @@ export default function MemberApplicationForm() {
         academicStatus: values.academicStatus,
         department: values.department,
         departmentOther: values.department === "Other" ? values.departmentOther.trim() : "",
-        linkedinProfile: normalizeMemberWebUrl(values.linkedinProfile) ?? values.linkedinProfile.trim(),
-        github: values.github.trim() ? (normalizeMemberWebUrl(values.github) ?? values.github.trim()) : "",
+        linkedinProfile:
+          normalizeMemberLinkedInUrl(values.linkedinProfile) ?? values.linkedinProfile.trim(),
+        github: values.github.trim()
+          ? (normalizeMemberGitHubUrl(values.github) ?? values.github.trim())
+          : "",
         portfolio: values.portfolio.trim()
           ? (normalizeMemberWebUrl(values.portfolio) ?? values.portfolio.trim())
           : "",
@@ -322,7 +332,6 @@ export default function MemberApplicationForm() {
         additionalComments: values.additionalComments.trim(),
         cv,
         dataConsent: true,
-        website: honeypot || undefined,
       });
       clearMemberDraft();
       setReference(receipt.reference);
@@ -411,19 +420,6 @@ export default function MemberApplicationForm() {
       </div>
 
       <form ref={formRef} onSubmit={handleSubmit} noValidate>
-        <div className="honeypot" aria-hidden="true">
-          <label htmlFor="member-website">Website</label>
-          <input
-            id="member-website"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-          />
-        </div>
-
         <fieldset
           className="form-section-group"
           disabled={busy}
@@ -435,7 +431,6 @@ export default function MemberApplicationForm() {
             <TextField
               id="member-firstName"
               label={t("First Name", "الاسم الأول")}
-              optional
               autoComplete="given-name"
               value={values.firstName}
               onChange={(v) => updateField("firstName", v)}

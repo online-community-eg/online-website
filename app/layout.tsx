@@ -112,8 +112,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 Please enable JavaScript to explore the site. · يرجى تفعيل JavaScript لتصفّح الموقع.
               </p>
               <p>
-                <a style={{ color: "#4daae3" }} href="mailto:online.community.eg@gmail.com">
-                  online.community.eg@gmail.com
+                <a style={{ color: "#4daae3" }} href="mailto:info@online-community.dev">
+                  info@online-community.dev
                 </a>
               </p>
             </div>

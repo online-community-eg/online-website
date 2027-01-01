@@ -14,6 +14,8 @@ import {
   isValidInstructorEmail,
   isValidInstructorWhatsapp,
   normalizeInstructorDigits,
+  normalizeInstructorGitHubUrl,
+  normalizeInstructorLinkedInUrl,
   normalizeInstructorWebUrl,
   type InstructorDraftValues,
 } from "../../shared/instructor-application";
@@ -190,7 +192,6 @@ export default function InstructorApplicationForm() {
   const [cv, setCv] = useState<File | null>(null);
   const [cvProblem, setCvProblem] = useState<UploadError | null>(null);
   const [dataConsent, setDataConsent] = useState(false);
-  const [honeypot, setHoneypot] = useState("");
   const [savedAt, setSavedAt] = useState<number | null>(() => boot?.savedAt ?? null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [phase, setPhase] = useState<"idle" | "submitting" | "failed">("idle");
@@ -302,14 +303,17 @@ export default function InstructorApplicationForm() {
     else if (values.department === "Other" && values.departmentOther.trim().length < 2) {
       found.departmentOther = otherReq;
     }
-    if (!normalizeInstructorWebUrl(values.linkedinProfile)) {
+    if (!normalizeInstructorLinkedInUrl(values.linkedinProfile)) {
       found.linkedinProfile = t(
-        "Enter a valid LinkedIn URL (e.g. https://linkedin.com/in/your-profile).",
-        "أدخل رابط LinkedIn صحيحًا.",
+        "Enter a valid LinkedIn profile URL (e.g. https://linkedin.com/in/your-profile).",
+        "أدخل رابط ملف LinkedIn صحيحًا (مثل https://linkedin.com/in/your-profile).",
       );
     }
-    if (values.github.trim() && !normalizeInstructorWebUrl(values.github)) {
-      found.github = t("Enter a valid GitHub URL.", "أدخل رابط GitHub صحيحًا.");
+    if (values.github.trim() && !normalizeInstructorGitHubUrl(values.github)) {
+      found.github = t(
+        "Enter a valid GitHub profile URL (e.g. https://github.com/username).",
+        "أدخل رابط حساب GitHub صحيحًا (مثل https://github.com/username).",
+      );
     }
     if (values.portfolio.trim() && !normalizeInstructorWebUrl(values.portfolio)) {
       found.portfolio = t("Enter a valid website URL.", "أدخل رابط موقع إلكتروني صحيحًا.");
@@ -414,9 +418,9 @@ export default function InstructorApplicationForm() {
         department: values.department,
         departmentOther: values.department === "Other" ? values.departmentOther.trim() : "",
         linkedinProfile:
-          normalizeInstructorWebUrl(values.linkedinProfile) ?? values.linkedinProfile.trim(),
+          normalizeInstructorLinkedInUrl(values.linkedinProfile) ?? values.linkedinProfile.trim(),
         github: values.github.trim()
-          ? (normalizeInstructorWebUrl(values.github) ?? values.github.trim())
+          ? (normalizeInstructorGitHubUrl(values.github) ?? values.github.trim())
           : "",
         portfolio: values.portfolio.trim()
           ? (normalizeInstructorWebUrl(values.portfolio) ?? values.portfolio.trim())
@@ -432,7 +436,6 @@ export default function InstructorApplicationForm() {
         weeklyCommitment: values.weeklyCommitment,
         cv: cv as File,
         dataConsent: true,
-        website: honeypot,
       });
       clearInstructorDraft();
       setSavedAt(null);
@@ -440,7 +443,6 @@ export default function InstructorApplicationForm() {
       setCv(null);
       setCvProblem(null);
       setDataConsent(false);
-      setHoneypot("");
       setErrors({});
       setStep(0);
       setReference(receipt.reference);
@@ -524,19 +526,6 @@ export default function InstructorApplicationForm() {
       )}
 
       <form noValidate onSubmit={handleSubmit} aria-busy={busy}>
-        <div className="sr-only" aria-hidden="true">
-          <label htmlFor="instructor-website">Website</label>
-          <input
-            id="instructor-website"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-          />
-        </div>
-
         <Stepper steps={steps.map(({ label }) => label)} current={step} />
         <div className="recruitment-step-heading">
           <span className="form-step-count">

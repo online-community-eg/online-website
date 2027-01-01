@@ -176,6 +176,26 @@ export function normalizeInstructorWebUrl(raw: string): string | null {
   }
 }
 
+export function normalizeInstructorLinkedInUrl(raw: string): string | null {
+  const normalized = normalizeInstructorWebUrl(raw);
+  if (!normalized) return null;
+  const parsed = new URL(normalized);
+  const host = parsed.hostname.toLowerCase();
+  if (host !== "linkedin.com" && !host.endsWith(".linkedin.com")) return null;
+  if (!/^\/(?:in|pub|company)\/[^/]+/i.test(parsed.pathname)) return null;
+  return normalized;
+}
+
+export function normalizeInstructorGitHubUrl(raw: string): string | null {
+  const normalized = normalizeInstructorWebUrl(raw);
+  if (!normalized) return null;
+  const parsed = new URL(normalized);
+  const host = parsed.hostname.toLowerCase();
+  if (host !== "github.com" && host !== "www.github.com") return null;
+  if (!/^\/[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\/.*)?$/.test(parsed.pathname)) return null;
+  return normalized;
+}
+
 export function isValidInstructorEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 }

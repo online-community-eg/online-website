@@ -44,7 +44,7 @@ const VALID_PDF = {
 };
 
 const BASE_MEMBER_FIELDS: Record<string, unknown> = {
-  firstName: "",
+  firstName: "Sara",
   lastName: "El-Sayed",
   whatsappNumber: "+20 100 123 4567",
   email: "Applicant@Example.COM",
@@ -181,6 +181,61 @@ describe("Member & Instructor standalone helpers and validation", () => {
       "",
     );
     assert.throws(() =>
+      validateMemberApplication({ ...BASE_MEMBER_FIELDS, firstName: "" }, VALID_PDF),
+    );
+    assert.throws(() =>
+      validateInstructorApplication({ ...BASE_INSTRUCTOR_FIELDS, firstName: " " }, VALID_PDF, [
+        "Agentic AI",
+        "Other",
+      ]),
+    );
+    assert.throws(() =>
+      validateMemberApplication(
+        { ...BASE_MEMBER_FIELDS, linkedinProfile: "https://example.com/in/applicant" },
+        VALID_PDF,
+      ),
+    );
+    assert.throws(() =>
+      validateMemberApplication(
+        { ...BASE_MEMBER_FIELDS, linkedinProfile: "https://linkedin.com/" },
+        VALID_PDF,
+      ),
+    );
+    assert.throws(() =>
+      validateMemberApplication(
+        { ...BASE_MEMBER_FIELDS, github: "https://gitlab.com/applicant" },
+        VALID_PDF,
+      ),
+    );
+    assert.throws(() =>
+      validateMemberApplication({ ...BASE_MEMBER_FIELDS, github: "https://github.com/" }, VALID_PDF),
+    );
+    assert.equal(
+      validateMemberApplication(
+        { ...BASE_MEMBER_FIELDS, linkedinProfile: "https://eg.linkedin.com/in/applicant" },
+        VALID_PDF,
+      ).linkedinProfile,
+      "https://eg.linkedin.com/in/applicant",
+    );
+    assert.equal(
+      validateMemberApplication(
+        { ...BASE_MEMBER_FIELDS, github: "https://github.com/user-123" },
+        VALID_PDF,
+      ).github,
+      "https://github.com/user-123",
+    );
+    assert.equal(
+      fs.readFileSync("src/forms/MemberApplicationForm.tsx", "utf8").includes("member-website"),
+      false,
+    );
+    assert.equal(
+      fs
+        .readFileSync("src/forms/InstructorApplicationForm.tsx", "utf8")
+        .includes("instructor-website"),
+      false,
+    );
+
+    assert.throws(() =>
       validateMemberApplication({ ...BASE_MEMBER_FIELDS, dataConsent: "false" }, VALID_PDF),
     );
 
@@ -219,7 +274,7 @@ describe("Member & Instructor Notion routing via FORM_INTAKE", () => {
     assert.equal(created.length, 1);
     assert.equal(created[0].parentDs, ENV.DS_HR_PIPELINE);
     assert.deepEqual(created[0].props[HR_PIPELINE_PROPERTIES.title], {
-      title: [{ text: { content: "El-Sayed" } }],
+      title: [{ text: { content: "Sara El-Sayed" } }],
     });
     assert.equal("Applicant Name" in created[0].props, false);
     assert.equal("Previous Teaching or Mentoring Experience" in created[0].props, false);

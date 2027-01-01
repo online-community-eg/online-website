@@ -16,7 +16,7 @@ export type SocialChannel = "linkedin" | "github" | "facebook";
 
 export const siteConfig = {
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ?? "/api",
-  contactEmail: "online.community.eg@gmail.com",
+  contactEmail: "info@online-community.dev",
   /**
    * Official community profiles, overridable via NEXT_PUBLIC_SOCIAL_* variables.
    */

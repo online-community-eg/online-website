@@ -9,6 +9,8 @@ import {
   isValidMemberEmail,
   isValidMemberWhatsapp,
   normalizeMemberDigits,
+  normalizeMemberGitHubUrl,
+  normalizeMemberLinkedInUrl,
   normalizeMemberWebUrl,
   type MemberAcademicStatusOption,
   type MemberDepartmentOption,
@@ -88,7 +90,7 @@ export function validateMemberApplication(
   fields: Record<string, unknown>,
   cv: ParsedCvFile | null,
 ): ValidatedMemberApplication {
-  const firstName = optionalText(fields.firstName, 80);
+  const firstName = requireText(fields.firstName, "firstName", 2, 80);
   const lastName = requireText(fields.lastName, "lastName", 2, 80);
   const fullName = composeMemberApplicantName(firstName, lastName);
 
@@ -126,15 +128,23 @@ export function validateMemberApplication(
   );
 
   const rawLinkedin = requireText(fields.linkedinProfile, "linkedinProfile", 4, 300);
-  const linkedinProfile = normalizeMemberWebUrl(rawLinkedin);
+  const linkedinProfile = normalizeMemberLinkedInUrl(rawLinkedin);
   if (!linkedinProfile) {
-    throw new AppError("INVALID_PAYLOAD", 422, "Enter a valid LinkedIn profile URL.");
+    throw new AppError(
+      "INVALID_PAYLOAD",
+      422,
+      "Enter a valid LinkedIn profile URL (e.g. https://linkedin.com/in/your-name).",
+    );
   }
 
   const rawGithub = optionalText(fields.github, 300);
-  const github = rawGithub ? normalizeMemberWebUrl(rawGithub) : "";
+  const github = rawGithub ? normalizeMemberGitHubUrl(rawGithub) : "";
   if (rawGithub && !github) {
-    throw new AppError("INVALID_PAYLOAD", 422, "Enter a valid GitHub URL.");
+    throw new AppError(
+      "INVALID_PAYLOAD",
+      422,
+      "Enter a valid GitHub profile URL (e.g. https://github.com/username).",
+    );
   }
 
   const rawPortfolio = optionalText(fields.portfolio, 300);
